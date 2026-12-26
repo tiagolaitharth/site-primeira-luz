@@ -3,7 +3,7 @@
 const carrega=async u=>createImageBitmap(await(await fetch(u)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),pausa=()=>new Promise(ok=>setTimeout(ok));
 // aparelho sem placa de vídeo: o prédio acende inteiro, em poucos passos
 function simples(cv,on,off,L,H){const g=cv.getContext('2d',{alpha:false});let t=0,k=-1;const pinta=a=>{g.globalAlpha=1;g.drawImage(off,0,0,cv.width,cv.height);if(a>0){g.globalAlpha=a;g.drawImage(on,0,0,cv.width,cv.height)}};pinta(0);
- return{cv,L,H,comeca(agora,dur){t=agora+dur*.15},passo(agora){if(!t)return false;const n=Math.max(0,Math.min(5,Math.floor((agora-t)/420)));if(n===k)return false;k=n;pinta(n/5);return true},troca(){},tudo(agora){t=agora-9e3},qual:()=>-1,acesas:()=>k>4?30:0}}
+ return{leve:true,cv,L,H,comeca(agora,dur){t=agora+dur*.15},passo(agora){if(!t)return false;const n=Math.max(0,Math.min(5,Math.floor((agora-t)/420)));if(n===k)return false;k=n;pinta(n/5);return true},troca(){},tudo(agora){t=agora-9e3},qual:()=>-1,acesas:()=>k>4?30:0}}
 export async function luzes(baixo,v='1'){
  const q=baixo?'-baixo':'',[on,off,id]=await Promise.all([`predio-noite${q}.webp`,`predio-apagado${q}.webp`,`luzes${q}.png?v=${v}`].map(carrega)),L=on.width,H=on.height,nit=Math.min(1,Math.max(innerWidth/941,innerHeight/1672)*Math.min(devicePixelRatio,2)*1.02),
  cv=document.createElement('canvas');cv.width=Math.round(L*nit);cv.height=Math.round(H*nit);const g=cv.getContext('webgl2',{alpha:false,preserveDrawingBuffer:true,failIfMajorPerformanceCaveat:true});if(!g)return simples(cv,on,off,L,H);

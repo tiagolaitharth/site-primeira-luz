@@ -15,9 +15,9 @@ function caixa(W,H){const L=Z.L,x0=L>1000?110:0,k=su(cl(p/ZOOM)),s0=Math.max(W/L
  xa=(W-L*s0)*.6+x0*s0,xb=(W-941*s1)*mix(.72,.5,su(cl((p-ZOOM)/.5))),ya=H-1672*s0+4+Math.max(0,1972*s0-H)*.85,yb=(H-1672*s1)/2;return[mix(xa,xb,k),mix(ya,yb,k)+dy*1672*s,941*s,1672*s,s,x0]}
 const largo=()=>innerWidth/$('.h').clientHeight>.5;// a foto da abertura vem primeiro; o resto só é baixado depois que ela aparece
 const pausa=(ms=0)=>new Promise(ok=>setTimeout(ok,ms)),abriu=new Promise(ok=>{const i=()=>requestAnimationFrame(()=>setTimeout(ok,250));document.readyState==='complete'?i():addEventListener('load',i)});
-async function prepara(){await abriu;baixo=largo();Z=await luzes(baixo,'2');espera=16;mudou=true}
+async function prepara(){await abriu;baixo=largo();Z=await luzes(baixo,'2');espera=Z.leve?4:16;mudou=true}
 await Promise.all([document.fonts.load('400 27px "Bodoni Moda"'),prepara()]);
-F=await passeio(tela,['fachada','subida','entrada','sala'],'4','filme',(W,H)=>caixa(W,H).slice(0,4),(C,W,H)=>{C.globalAlpha=1;if(p<ZOOM&&espera<9){const[x,y,,,s,x0]=cx=caixa(W,H);C.drawImage(p>.03&&firme?firme:Z.cv,x-x0*s,y-300*s,Z.L*s,1972*s);C.globalAlpha=Math.max(.004,cl((p-ZOOM+.08)/.08))}},folga);await pausa();
+F=await passeio(tela,['fachada','subida','entrada','sala'],'4','filme',(W,H)=>caixa(W,H).slice(0,4),(C,W,H)=>{C.globalAlpha=1;if(p<ZOOM&&espera<9){const[x,y,,,s,x0]=cx=caixa(W,H);C.imageSmoothingQuality=Z.leve?'low':'high';C.drawImage(p>.03&&firme?firme:Z.cv,x-x0*s,y-300*s,Z.L*s,1972*s);C.globalAlpha=Math.max(Z.leve?0:.004,cl((p-ZOOM+.08)/.08))}},folga);await pausa();
 F.baixar.then(()=>$('.esp').style.opacity=0);foto('laje').then(b=>{laje=b;mudou=true});for(const k in PL)foto('planta-'+k).then(b=>{PL[k].b=b;PL[k].v=0;mudou=true});foto('teto').then(b=>{teto=b;mudou=true});foto('ceu').then(b=>{ceu=b;mudou=true});
 window.F=F;window.Z=Z;window.est=()=>({u,B});const C=tela.getContext('2d');
 // número do andar e preço giram como painel de elevador
