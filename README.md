@@ -73,7 +73,7 @@ A direção foi minha. A IA acelera a produção, mas cada decisão de marca, de
 | Paradas no menu | 10 |
 | Andares com preço e vista | 15 |
 | Dependências no site | 1 (Three.js) |
-| PageSpeed no celular (25/12/2026) | 100 em desempenho, acessibilidade, práticas recomendadas e SEO |
+| PageSpeed no celular e no computador (25/12/2026) | 100 em desempenho, acessibilidade, práticas recomendadas e SEO |
 | Fluidez média em celular simulado | 55 quadros por segundo |
 | Peso da visita completa | cerca de 24 MB, baixados depois da abertura |
 
