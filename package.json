@@ -1,0 +1,15 @@
+{
+  "name": "site-primeira-luz",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node montar.mjs",
+    "start": "npx serve dist"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

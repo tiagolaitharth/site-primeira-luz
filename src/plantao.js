@@ -1,0 +1,36 @@
+// última dobra: a câmera desce até o plantão ao pé do prédio, entra pela porta e dentro está a própria maquete
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,su=t=>t*t*(3-2*t),r=(u,a,b)=>cl((u-a)/(b-a)),rad=Math.PI/180;
+// câmera: [u, x, y, z, distância, giro, altura, deslocamento]
+function olha(X,K,u){let i=1;while(i<K.length-1&&K[i][0]<u)i++;const a=K[i-1],b=K[i],t=su(r(u,a[0],b[0])),f=j=>mix(a[j],b[j],t),lg=j=>Math.exp(mix(Math.log(a[j]),Math.log(b[j]),t)),d=lg(4)*Math.max(1,.46/(X.W/X.H)),az=f(5)*rad,el=f(6)*rad;X.cam.position.set(f(1)+Math.sin(az)*Math.cos(el)*d,f(2)+Math.sin(el)*d,f(3)+Math.cos(az)*Math.cos(el)*d);X.cam.lookAt(f(1),f(2),f(3));X.cam.setViewOffset(X.W,X.H,0,-f(7)*X.H,X.W,X.H);X.cam.updateMatrixWorld()}
+const topo=X=>[13.6,X.TX0+.08,X.Y0+14.5*X.FH,X.TZ,5.9,-14,10,-.1];
+export const plantao={
+ async prepara(X){this.X=X;const{T3,S,ext,rr,mat,tela}=X,PV=this.PV=new T3.Group(),add=(...q)=>{const o=X.add(...q);PV.add(o);return o},sx=this.sx=X.TX0,zf=this.zf=1.08,asp=X.W/X.H,ph=this.ph=.27,pw=ph*asp,mad=mat('#7a4a2b',.6),claro=mat('#d6c4aa',.8),po=o=>o;S.add(PV);
+  po(add(ext(rr(1.12,.52,.05),.025,.006),claro,sx,.03,zf-.2));po(add(ext(rr(1.16,.58,.05),.035,.008),claro,sx,.345,zf-.19));po(add(new T3.BoxGeometry(1.08,.012,.5),mad,sx,.34,zf-.2,0));
+  const dentro=tela(1024,300,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffe0aa');g.addColorStop(.55,'#d98f48');g.addColorStop(1,'#6b3a1a');c.fillStyle=g;c.fillRect(0,0,w,h);for(let i=0;i<70;i++){c.fillStyle='rgba(60,28,10,.16)';c.fillRect(i*15,0,4,h)}c.fillStyle='#fff0cf';for(const x of[90,250,770,930]){c.fillRect(x,0,3,50);c.beginPath();c.arc(x+1,62,15,0,7);c.fill()}
+   const som=(x,y,a,b)=>{c.beginPath();c.roundRect(x,y,a,b,9);c.fill()};c.fillStyle='#3a1d0d';som(60,214,170,60);som(48,184,34,92);som(208,184,34,92);som(790,190,190,14);som(806,200,10,80);som(954,200,10,80);c.fillStyle='#e9d3b0';som(840,158,54,34);c.fillStyle='#31401d';for(const x of[300,730])for(let k=-4;k<=4;k++){const a=k*.3;c.beginPath();c.ellipse(x+Math.sin(a)*34,222-Math.cos(a)*38,7,40,a,0,7);c.fill()}c.fillStyle='#caa27a';som(284,222,32,50);som(714,222,32,50)});
+  const vidro=new T3.MeshBasicMaterial({map:dentro,color:'#f2d9b8'});const fundo=add(new T3.BoxGeometry(.98,.285,.03),vidro,sx,.197,zf-.4);
+  for(const s of[-1,1]){add(new T3.BoxGeometry(.02,.29,.4),new T3.MeshStandardMaterial({color:'#ffdcae',emissive:'#ffb05a',emissiveIntensity:.5,transparent:true,opacity:.55}),sx+s*.49,.2,zf-.2,0);for(const q of[0,.17,.34])add(new T3.BoxGeometry(.012,.29,.014),mad,sx+s*(pw/2+.012+q),.2,zf-.002)}
+  add(new T3.BoxGeometry(pw+.036,.012,.016),mad,sx,.055+ph+.004,zf);
+  const pls=tela(1024,64,(c,w,h)=>{c.fillStyle='#24150c';c.fillRect(0,0,w,h);c.fillStyle='#fff3dd';c.font='500 34px Jost';c.letterSpacing='9px';c.textAlign='center';c.fillText('PLANTÃO DE VENDAS',w/2,44)});add(new T3.PlaneGeometry(1.0,.0625),new T3.MeshBasicMaterial({map:pls}),sx,.363,zf+.105,0);
+  // gente pequena, como em maquete de verdade
+  for(const[x,z,h]of[[-.3,.14,.1],[-.24,.17,.094],[.36,.12,.1]]){add(new T3.CapsuleGeometry(.013,h*.5,4,10),mat('#efe6d6',.9),sx+x,.03+h*.42,zf+z);add(new T3.SphereGeometry(.012,12,10),mat('#efe6d6',.9),sx+x,.03+h*.98,zf+z)}
+  // o plantão por dentro, em tamanho real: a mesa da maquete está nele
+  const G=this.sala=new T3.Group(),ga=(g,m,x,y,z)=>{const o=new T3.Mesh(g,m);o.position.set(x,y,z);G.add(o);return o};
+  const rip=tela(1024,512,(c,w,h)=>{for(let i=0;i<64;i++){const k=.75+((i*37)%17)/40;c.fillStyle=`rgb(${118*k|0},${74*k|0},${44*k|0})`;c.fillRect(i*16,0,13,h);c.fillStyle='#1a0e07';c.fillRect(i*16+13,0,3,h)}});rip.wrapS=T3.RepeatWrapping;rip.repeat.set(2,1);
+  ga(new T3.PlaneGeometry(46,24),new T3.MeshStandardMaterial({map:rip,roughness:.7,color:'#b9a08a'}),0,4.5,-12);ga(new T3.PlaneGeometry(46,46).rotateX(-Math.PI/2),mat('#3a2a20',.5),0,-7,4);ga(new T3.BoxGeometry(14.2,6.2,12.2),mat('#2b1a10',.7),0,-3.75,0);
+  const cup=new T3.MeshStandardMaterial({color:'#c98a4a',roughness:.45,side:T3.DoubleSide}),lz=new T3.MeshBasicMaterial({color:'#ffe6bd'});for(const x of[-2.7,1.1,4.6]){const y=6.3+(x===1.1?.7:0);ga(new T3.SphereGeometry(.62,28,14,0,7,0,Math.PI/2),cup,x,y,-2.4);ga(new T3.SphereGeometry(.24,16,12),lz,x,y+.03,-2.4);ga(new T3.CylinderGeometry(.018,.018,9),mat('#1a100a'),x,y+5,-2.4)}
+  for(const[x,i]of[[-5,26],[5,26]]){const p=new T3.PointLight('#ffc487',i*4,24,1.6);p.position.set(x,7,-8);p.userData.i=i*4;(this.pls||(this.pls=[])).push(p);S.add(p)}G.visible=false;S.add(G);
+  this.V=[[16.3,.35,1.35,-.2,27,8,12,-.05],[17.1,.45,1.5,-.2,25,-6,15,-.09],[18.4,.55,1.6,-.2,24.5,-20,17,-.17]];
+  const wR=Math.round(X.W*.8);this.RT=new T3.WebGLRenderTarget(wR,Math.round(wR/asp),{type:T3.HalfFloatType,samples:4});this.porta=add(new T3.PlaneGeometry(pw,ph),new T3.MeshBasicMaterial({map:this.RT.texture}),sx,.055+ph/2,zf,0);
+  // árvores no caminho da câmera abrem passagem
+  this.some=[];[[X.tr,X.TRO],...X.ai.map((m,i)=>[m,X.TREE[i]])].forEach(([m,L])=>L.forEach((b,i)=>{const e=b.elements;if(Math.abs(e[12]-sx)<.52&&e[14]>.62&&e[14]<3.6||Math.abs(e[12]-sx)<.75&&e[14]>.62&&e[14]<1.4)this.some.push([m,i,b])}));
+  this.acende(true);X.S.background=new T3.Color('#120a06');X.R.setRenderTarget(this.RT);const c=X.R.compileAsync(S,X.cam);X.R.setRenderTarget(null);X.S.background=null;await c;this.retrata();this.acende(true);await X.R.compileAsync(S,X.cam);this.acende(false)},
+ // árvores do caminho: encolhem só para a câmera chegar à porta; dentro do plantão a maquete tem todas
+ abre(ab){if(ab===this.ab)return;this.ab=ab;const{T3}=this.X,M=new T3.Matrix4(),E=new T3.Matrix4().makeScale(1-ab,1-ab,1-ab);for(const[m,i,b]of this.some){m.setMatrixAt(i,M.copy(b).multiply(E));m.instanceMatrix.needsUpdate=true}},
+ acende(v){this.sala.visible=v;for(const p of this.pls)p.intensity=v?p.userData.i:0},
+ retrata(){const X=this.X,{T3}=X,l=[X.sol.intensity,X.S.environmentIntensity,X.lm.opacity],v=X.vid.map(o=>o.material.emissiveIntensity);X.sol.intensity=.75;X.S.environmentIntensity=.2;X.lm.opacity=.75;for(const o of X.vid)o.material.emissiveIntensity=o.userData.n===X.sel?3.4:.1;this.tw=X.W;this.ts=X.sel;const ab0=this.ab||0;this.abre(0);this.acende(true);this.porta.visible=false;olha(X,this.V,16.3);X.S.background=new T3.Color('#120a06');X.lm.color.setScalar(2.3);X.R.setRenderTarget(this.RT);X.R.clear();X.R.render(X.S,X.cam);X.R.setRenderTarget(null);X.S.background=null;X.lm.color.setScalar(1);this.porta.visible=true;[X.sol.intensity,X.S.environmentIntensity,X.lm.opacity]=l;X.vid.forEach((o,i)=>o.material.emissiveIntensity=v[i]);this.acende(false);this.abre(ab0)},
+ passo(u){const X=this.X,{T3}=X,br=su(r(u,2.6,3.3));this.PV.visible=br>0;this.PV.scale.y=Math.max(.001,br);this.abre(u<16.3?su(r(u,13.7,14.3)):0);
+  if(u<13.6){this.acende(false);return}const luz=()=>{X.sol.intensity=.75;X.S.environmentIntensity=.2;X.lm.opacity=.75};
+  // o que se vê pela porta é a próxima cena, já pronta
+  if(this.ts!==X.sel||this.tw!==X.W)this.retrata();
+  const py=.055+this.ph/2,dentro=u>=16.3;this.acende(dentro);if(dentro){luz();olha(X,this.V,u)}else olha(X,[topo(X),[14.45,X.TX0,1.5,.2,6.4,30,16,-.08],[15.2,X.TX0,.3,this.zf,2.7,14,7,-.06],[16.3,X.TX0,py,this.zf,this.ph/(2*Math.tan(15*rad)),0,0,0]],u)}};
